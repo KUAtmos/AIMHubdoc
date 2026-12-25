@@ -4106,33 +4106,41 @@ p{\dimexpr 0.41\linewidth-2\tabcolsep-\arrayrulewidth}|
 p{\dimexpr 0.389\linewidth-2\tabcolsep-\arrayrulewidth}|} 
 \caption{\label{tab:LisSpecYear} List of specific assumptions years} \\
 \hline 
-Years & Switch & Contents \\\hline 
+Years & Switch & Contents \\\hline
+2005 & PowCalStart & Power generation technoeconomic assumptions are interpolated from the original SAM from this year \\\hline 
+2009 & PowCalYear & Power generation technoeconomic assumptions are adopted exogenously from this year \\\hline 
+2015 & TDCalYear & Power generation transmission and distribution costs are adopted exogenously from this year \\\hline 
 2006 & WINstart & Onshore wind power starts \\\hline 
-2007 & SPVstart & Solar PV starts \\\hline 
-2010 & WIFstart & Offshore wind power starts \\\hline 
+2006 & SPVstart & Solar PV starts \\\hline 
 2008 & EBIOstart & Conventional bioenergy power starts \\\hline 
+2010 & WIFstart & Offshore wind power starts \\\hline 
+2012 & RISstart & Curtailment and storage start (another condition, the VRE share, also applies) \\\hline 
 2008 & biostartyear & 1st generation biofuel starts \\\hline 
-2012 & RISstart & Curtailement and storage start (but there is another condition to be implemented, which is VRE share) \\\hline 
-2015 & PowCalYear & Power generation technoeconomic asssumptions are adopted exogenously from this year (before this year, parameters are interpolated from original SAM) \\\hline
-2015 & TDCalYear & Power generation transmission and distribution cost are adopted exogenously from this year (before this year, parameters are interpolated from original SAM)  \\\hline 
 2013 & secondbiostart & 2nd generation biofuel and advanced bioenergy power plants start \\\hline 
-2020 & SocEcoChanStart & SSP-wise socioeconomic assumptions start to be assumed (before 2020, SSP2 is assumed) \\\hline 
-2020 & absstyr & energy service demand change starts \\\hline 
-2020 & CCSstart & CCS technology starts to be available \\\hline 
-2025 & hydrogenstart & Hydrogen industry starts \\\hline 
-2023 & BioTraStr & Biofuel trade starts \\\hline 
-2030 & HygTraStr & Hydrogen trade starts \\\hline 
-2007 & YIEAEBstart & IEA energy balance prameter calibration starts \\\hline 
-2022 & YIEAEBend & IEA energy balance prameter calibration ends \\\hline 
-2017 & YEneSysModstart & Energy system model prameter calibration starts \\\hline 
-2100 & YEneSysModend & Energy system model prameter calibration ends \\\hline 
-2023 & DACstart & direct air capture starts \\\hline 
-2023 & STOstart & atomospheric co2 storage starts \\\hline 
-2030 & BaUNoCCLoadYear & BaU\_NoCC data load year. Default is 2030 but in some cases, it would be needed to changed (e.g. regionally fragmented policy scenarios that have variations in 2050's condition) \\\hline 
-2015 & affstartyear & Afforestation starting year \\\hline
-2035 & OAEstartyear & Ocean alkalinity enhancement (limestone route) starting year \\\hline
-2030 & OAOstartyear & Ocean alkalinity by olivine (coastal olivine spreading) starting year \\\hline
-2025 & BLCstartyear & Blue carbon (coastal ecosystem restoration) starting year \\\hline
+2025 & CCSstart & CCS of point sources starts to be available (the SSP files set 2022), independent of DAC \\\hline 
+2024 & hydrogenstart & Hydrogen industry starts \\\hline 
+2025 & HygTraStr & Hydrogen trade starts (at least hydrogenstart+1) \\\hline 
+2025 & ammoniastart & Ammonia industry starts (YIEAEBend+1); non-road transport and industry uses follow it \\\hline 
+2027 & AmnTraStr & Ammonia trade starts (set 2025, moved to ammoniastart+2 because it must be after ammoniastart) \\\hline 
+2025 & SocEcoChanStart & SSP-wise socioeconomic assumptions start (before it, SSP2 is assumed) \\\hline 
+2020 & absstyr & Energy service demand change starts \\\hline 
+2007 & YIEAEBstart & IEA energy balance parameter calibration starts \\\hline 
+2024 & YIEAEBend & IEA energy balance parameter calibration ends \\\hline 
+2026 & BioTraStr & Biofuel trade starts (YIEAEBend+2) \\\hline 
+2025 & YEneSysModstart & Energy system model input starts \\\hline 
+2100 & YEneSysModend & Energy system model parameter calibration ends \\\hline 
+2031 & DACstart & Direct air capture (DAC) becomes available; synthetic fuels and DACCS do not start before it \\\hline 
+2031 & Synfuelstart & Synthetic fuel production (SYL, SYG) starts, with its own DAC industry \\\hline 
+2033 & SylTraStr & Synthetic fuel trade starts (at least Synfuelstart+1) \\\hline 
+2031 & STOstart & DACCS (DAC with CO2 storage, STO) starts; with Synfuel on at least Synfuelstart+2, so 2033 by default \\\hline 
+2033 & LiqCoalstart & Coal liquefaction starts \\\hline 
+2050 & BaUNoCCLoadYear & BaU\_NoCC data load year (it may need to be changed, e.g. for regionally fragmented policy scenarios) \\\hline 
+2021 & affstartyear & Afforestation starts \\\hline 
+2027 & EWstartyear & Enhanced weathering starts \\\hline 
+2035 & OAEstartyear & Ocean alkalinity enhancement (limestone route) starts \\\hline 
+2030 & OAOstartyear & Ocean alkalinity by olivine (coastal olivine spreading) starts \\\hline 
+2025 & BLCstartyear & Blue carbon (coastal ecosystem restoration) starts \\\hline 
+2030 & ArtMeatstart & Artificial meat starts \\\hline 
 \end{tabularx}
 
 \section{\label{sec:InpData}Input data}
@@ -5402,9 +5410,28 @@ p{\dimexpr 0.254\linewidth-2\tabcolsep-\arrayrulewidth}|}
  & Biomass fired & 80 \\\hline 
 \end{tabularx}
 
-\begin{changedblock}
-Regional cumulative CCS capacities are based on Gidden et al. (2025) \cite{Gidden2025}. For each region, the cumulative capacity is distributed evenly across the years from the year in which CCS becomes available through 2100, thereby defining the annual CCS capacity constraint. Once this constraint becomes binding, an additional CCS price, \textit{PCCS}, emerges.
-\end{changedblock}
+\begin{flushleft}\textbf{CO2 storage potential and storage cost}\end{flushleft}
+
+The switch \texttt{CCSConstraint} selects how the CO2 storage potential limits CCS (\texttt{inc\_prog/030\_ccssto.gms}, \texttt{inc\_prog/030\_CCS\_industry.gms}). It applies to the global and national models.
+\begin{itemize}
+\item \texttt{cost} (default): the CO2 transport and storage cost of a region rises with its cumulative storage. The storage potential of each country is divided into cost grades (\texttt{data/AIMHubData/CCS/output/CCSsto\_grade\_R106.csv}, made by \texttt{data/AIMHubData/CCS/prog/CCSsto\_grade.R} from the estimate of ccs-storage-estimate). Grades 1 to 5 differ only in physical conditions (onshore or offshore, reservoir depth, water depth) and cost 30 to 100 US\$/tCO\textsubscript{2}. Grade 6 is the area excluded for seismic hazard, urban areas and border buffers; it carries a backstop cost of 500 US\$/tCO\textsubscript{2}. As for the fossil fuel reserves, the cumulative storage up to the previous year gives the grade, and the cost is interpolated between grades. Beyond the total potential the cost stays at the backstop. There is no annual storage limit: the storage cost alone controls the amount. The storage cost enters the abatement cost of the CCS options and the cost of the DACCS storage sector STO, and in the year steps of the solution it moves from the value of the previous year to that of the current year.
+\item \texttt{hard}: an annual CCS limit for each region, the cumulative potential selected by \texttt{CCSpot} divided by the years from the CCS start year to 2100. When the limit binds, an additional CCS price $PCCS$ emerges. \texttt{CCSpot} takes the potential from the same data: \texttt{low} (default) is grades 1--2 (1,351 GtCO\textsubscript{2} in the 106 countries, close to the prudent planetary limit of Gidden et al. (2025) \cite{Gidden2025}), \texttt{all} is grades 1--6 (6,047 GtCO\textsubscript{2}), and \texttt{technical} is the technical potential before any exclusion (10,760 GtCO\textsubscript{2}, close to the technical potential of Gidden et al.).
+\item \texttt{off}: no limit and one storage cost in all regions.
+\end{itemize}
+The former switch \texttt{CCSlim} is no longer read; a run that sets it stops with a message (\texttt{CCSConstraint hard} replaces \texttt{CCSlim on}).
+
+\begin{flushleft}\textbf{DAC, DACCS and synthetic fuels}\end{flushleft}
+
+Direct air capture (DAC) becomes available in \texttt{DACstart}. It has two uses that do not start before it: synthetic fuels (\texttt{Synfuelstart}, Section~\ref{sec:HowImpNewProSec}), which bring their own DAC industry as the CO2 supplier, and DACCS, DAC with geological storage of the captured CO2 (sector STO, \texttt{STOstart}). With \texttt{Synfuel} on, DACCS starts at least two years after synthetic fuels (checked in \texttt{prog/scenario.gms}); with the defaults synthetic fuels start in 2031 and DACCS in 2033. DAC does not wait for CCS of point sources (\texttt{CCSstart}): they are independent technologies.
+
+The storage of DACCS is capped at the global and regional levels (\texttt{inc\_prog/030\_storage\_management.gms}), with the rule selected by \texttt{DACCSStoRule}:
+\begin{itemize}
+\item \texttt{rel} (default): the caps grow by \texttt{DACCSStoGroRate} (50) percent of the previous storage per year, up to \texttt{DACCSStoCapRate} (150) percent of the 2020 emissions of the region (or of the world). The regional cap has a stepwise floor: with previous storage $S$ and 2020 emissions $E$, it is at least $S+0.005E$ while $S<0.005E$, $S$ plus \texttt{DACCSStoStep2} (2) percent of $E$ while $S<0.02E$, and \texttt{DACCSStoFloor} (5) percent of $E$ beyond. The floor of the global cap is \texttt{DACCSStoFloor} percent of the 2020 world emissions. With \texttt{DACCS} off, \texttt{DACCSStoCapRate} is 0.02 (about 10 MtCO\textsubscript{2} per year).
+\item \texttt{abs}: the earlier rule with an absolute annual growth \texttt{DACCSStoGro} and an absolute cumulative cap \texttt{DACCSStoCap} (MtCO\textsubscript{2}).
+\end{itemize}
+After its first year, the DACCS storage of a region does not fall below \texttt{DACCSStoLowRate} (0.25) percent of its 2020 emissions, and at most half of its cap, in the same way as the other CDR keep half of their initial rate. \texttt{DACCSStoLowRate 0} turns this lower bound off.
+
+The carbon price at which DACCS and enhanced weathering enter is set by \texttt{CDREntryRat}: \texttt{off} (default) keeps DACCS entering at 34\% of its cost and enhanced weathering at its full cost; a number $x$ lets both enter at $x$ percent of their cost.
 
 \subsection{\label{subsec:NonCO2Red}{Non-CO2 reduction}}
 
@@ -5432,14 +5459,18 @@ p{\dimexpr 0.157\linewidth-2\tabcolsep-\arrayrulewidth}|}
  & CCS service for other manufacturing & 2021 \\\cline{2-3}
  & CCS service for coal fired power plant & 2021 \\\cline{2-3}
  & CCS service for other fired power plant and biomass refinery & 2021 \\\hline 
-\multirow{8}{=}{Sectors}  & 1st -gen biofuel & 2006 \\\cline{2-3}
+\multirow{12}{=}{Sectors}  & 1st -gen biofuel & 2006 \\\cline{2-3}
  & 2nd-gen biofuel from purpose grown energy crops  & 2015 \\\cline{2-3}
  & 2nd-gen biofuel from waste base & 2015 \\\cline{2-3}
  & Purpose grown energy crops & 2015 \\\cline{2-3}
  & Nuclear & 2006 \\\cline{2-3}
  & Wind & 2006 \\\cline{2-3}
  & Solar & 2006 \\\cline{2-3}
- & Biomass fired power & 2006 \\\hline 
+ & Biomass fired power & 2006 \\\cline{2-3}
+ & Direct air capture (DAC) & 2031 \\\cline{2-3}
+ & Synthetic liquid fuel and gas (SYL, SYG; with \texttt{Synfuel} on) & 2031 \\\cline{2-3}
+ & DACCS storage (STO) & 2033 \\\cline{2-3}
+ & Coal liquefaction (with \texttt{LiqCoal} on) & 2033 \\\hline 
 \end{tabularx}
 
 To implement those sectors or goods, the production input coefficients or demand of the goods should be formulated. The same production structures as those of US are assumed for the nuclear, renewable power energies. The coefficients of the production are shown in Table \ref{tab:InpCoePowGen} for power generation. The demand of the generated power is assumed very small portion in the starting year (0.1\% of the total generation) and this assumption is made on the share parameter.
@@ -5808,9 +5839,12 @@ BECCS & Availability of BECCS (bioenergy with CCS) & on, off & on \\ \hline
 CCSAV & Availability of CCS & on, off & on \\ \hline
 CCSCOST & CCS cost multiplier (low$=0.66\times$, high$=1.5\times$) & low, med, high & med \\ \hline
 CCSACCP & CCS acceptance level (low $=$ max 50\% of facility allowed) & low, med, high & med \\ \hline
-CCSstart & Year from which CCS becomes available & integer 2020--2100 & 2029 \\ \hline
+CCSstart & Year from which CCS of point sources becomes available (the SSP files set 2022) & integer 2020--2100 & 2029 \\ \hline
+CCSConstraint & Limit of CCS by the CO2 storage potential: storage cost rising with the cumulative storage (cost), annual limit by the cumulative potential (hard), or none (off); see Section~\ref{subsec:CCS} & cost, hard, off & cost \\ \hline
+CCSpot & Cumulative CO2 storage potential of \texttt{CCSConstraint=hard} (cost grades 1--2, 1--6, or technical potential) & low, all, technical & low \\ \hline
 LiqCoal & Coal liquefaction option & on, off & off \\ \hline
-Synfuel & Synthetic fuel option & on, off & off \\ \hline
+Synfuel & Synthetic fuel option (SSP2 and SSP5 set on) & on, off & off \\ \hline
+SynLogitRat & Long-run logit share parameter of synthetic fuels relative to oil products or gas & numeric & 1 \\ \hline
 \end{longtable}
 
 \subsection{Energy efficiency}
@@ -6078,8 +6112,15 @@ AGRCARMAX & Maximum carbon price applied to agriculture (USD/tCO2) & numeric & 2
 \hline
 \endfoot
 DACCS & Availability of direct air capture with CCS & on, off & off \\ \hline
-DACCSStoCap & Maximum cumulative DACCS capacity (MtCO2) & numeric & 10000 \\ \hline
-DACCSStoGro & Maximum annual DACCS capacity growth (MtCO2/yr) & numeric & 1000 \\ \hline
+DACCSStoRule & Rule of the DACCS storage caps: relative to the previous storage and the 2020 emissions (rel) or absolute (abs); see Section~\ref{subsec:CCS} & rel, abs & rel \\ \hline
+DACCSStoGroRate & Annual growth of the DACCS storage caps in percent of the previous storage (rel) & numeric & 50 \\ \hline
+DACCSStoCapRate & Upper limit of the DACCS storage caps in percent of the 2020 emissions (rel) & numeric & 150 \\ \hline
+DACCSStoFloor & Floor of the DACCS storage caps in percent of the 2020 emissions (rel) & numeric & 5 \\ \hline
+DACCSStoStep2 & Second step of the floor of the regional DACCS storage cap in percent of the 2020 emissions (rel) & numeric & 2 \\ \hline
+DACCSStoLowRate & Lower bound of the regional DACCS storage after its first year in percent of the 2020 emissions (0 = none) & numeric & 0.25 \\ \hline
+DACCSStoCap & Maximum cumulative DACCS capacity (MtCO2) (abs) & numeric & 10000 \\ \hline
+DACCSStoGro & Maximum annual DACCS capacity growth (MtCO2/yr) (abs) & numeric & 1000 \\ \hline
+CDREntryRat & Carbon price at which DACCS and enhanced weathering enter, in percent of their cost (off = DACCS 34\%, enhanced weathering 100\%) & off, numeric & off \\ \hline
 EnhancedWeather & Availability of enhanced weathering & on, off & off \\ \hline
 SoilCarbon & Availability of soil carbon sequestration & on, off & off \\ \hline
 Biochar & Availability of biochar & on, off & off \\ \hline
